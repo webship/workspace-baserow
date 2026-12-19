@@ -1,0 +1,12 @@
+{
+  "--install --add-users` from a sites folder (dev, test, sandboxes, demos):": "--install --add-users` من مجلد مواقع (dev وtest وsandboxes وdemos):",
+  "` says what the site is; `--baserow-cli \"": "` يبيّن ماهية الموقع؛ و`--baserow-cli \"",
+  "` sets up webship-js with the Baserow step pack; `--run` runs the suite.": "` يُعدّ webship-js مع حزمة خطوات Baserow؛ و`--run` يشغّل مجموعة الاختبارات.",
+  "`bash cmd-baserow-project.sh": "`bash cmd-baserow-project.sh",
+  "`bash cmd-tools-baserow-cli.sh": "`bash cmd-tools-baserow-cli.sh",
+  "`bash cmd-tools-testing.sh": "`bash cmd-tools-testing.sh",
+  "Baserow": "Baserow",
+  "\"` runs the site's own management CLI in its container,": "\"` يشغّل أداة الإدارة الخاصة بالموقع في حاويته،",
+  "as a service of a generic DDEV project (capped at 2 GB, it uses about 1.5 GB), at https://": "خدمةً في مشروع DDEV عام (بحدّ ذاكرة 2 GB ويستهلك نحو 1.5 GB)، على https://",
+  "A builder for Baserow sites (the open-source edition) with the default accounts and a test table, and the site's own CLI tool": "منشئ لمواقع Baserow (الإصدار المفتوح المصدر) مع الحسابات الافتراضية وجدول اختبار، وأداة سطر الأوامر الخاصة بالموقع"
+}
