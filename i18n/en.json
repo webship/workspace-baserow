@@ -1,0 +1,10 @@
+[
+  "--install --add-users` from a sites folder (dev, test, sandboxes, demos):",
+  "\"` runs the site's own management CLI in its container,",
+  "` says what the site is; `--baserow-cli \"",
+  "` sets up webship-js with the Baserow step pack; `--run` runs the suite.",
+  "`bash cmd-baserow-project.sh",
+  "`bash cmd-tools-baserow-cli.sh",
+  "`bash cmd-tools-testing.sh",
+  "as a service of a generic DDEV project (capped at 2 GB, it uses about 1.5 GB), at https://"
+]
