@@ -167,12 +167,14 @@ function baserow_base_url() {
 }
 
 # Wait until the site's API and its web front end answer, from inside the web container. The first start sets up the
-# site's database and takes a few minutes.
+# site's database and takes a few minutes. The front end answers only for its own address (any other host is taken for a
+# published application of the site), so it is asked with it.
 function baserow_wait() {
-  local attempt ;
+  local attempt host ;
+  host="$(baserow_base_url . | sed 's#^https://##')" ;
   for attempt in $(seq 1 300) ; do
     if ddev exec "curl -fsS -o /dev/null ${BASEROW_SERVICE}/api/_health/" < /dev/null > /dev/null 2>&1 \
-      && ddev exec "curl -fsS -o /dev/null ${BASEROW_SERVICE}/login" < /dev/null > /dev/null 2>&1 ; then
+      && ddev exec "curl -fsS -o /dev/null -H 'Host: ${host}' ${BASEROW_SERVICE}/login" < /dev/null > /dev/null 2>&1 ; then
       return 0 ;
     fi
     sleep 3 ;
