@@ -27,7 +27,7 @@ readonly BASEROW_STEPS_VERSION='^2.0.0';
 readonly BASEROW_DEFAULT_VERSION='3.0.2';
 readonly BASEROW_ROOT='/var/www/html';
 readonly BASEROW_SERVICE='http://baserow';
-readonly BASEROW_MEMORY='2g';
+readonly BASEROW_DEFAULT_MEMORY='2g';
 
 # The default accounts, the ones a scenario logs in as: each signs in with its email address. Accounts are
 # configuration, made through the site's API: administrator is the site's first account (staff, the admin of the
@@ -99,7 +99,7 @@ services:
     container_name: ddev-\${DDEV_SITENAME}-baserow
     image: baserow/baserow:${version}
     restart: "no"
-    mem_limit: ${BASEROW_MEMORY}
+    mem_limit: $(baserow_memory)
     # The image's own health check fails until the first start has set up the database (minutes): the builder waits on
     # the site's API instead, so the container tool does not give up on the project first.
     healthcheck:
@@ -161,25 +161,32 @@ server {
 NGINXEOF
 }
 
+# The cap of the site's container: memory in core/config/plugin.baserow.settings.yml (such as 1g, or 1536m), else 2g.
+function baserow_memory() {
+  local memory="${plugin_baserow_memory:-${BASEROW_DEFAULT_MEMORY}}" ;
+  [[ "${memory}" =~ ^[1-9][0-9]*[mg]$ ]] || memory="${BASEROW_DEFAULT_MEMORY}" ;
+  echo "${memory}" ;
+}
+
 # The site's own address, as the project's claim says it.
 function baserow_base_url() {
   sed -n 's/^  - BASEROW_URL=//p' "${1:-.}/.ddev/config.baserow.yaml" ;
 }
 
 # Wait until the site's API and its web front end answer, from inside the web container. The first start sets up the
-# site's database and takes a few minutes. The front end answers only for its own address (any other host is taken for a
-# published application of the site), so it is asked with it.
+# site's database and takes a few minutes. The site answers only for its own address (any other host is taken for a
+# published application of the site; its health check answers 404 to the service's name), so both are asked with it.
+# curl asks again every three seconds until they answer, for up to plugin_baserow_wait seconds
+# (core/config/plugin.baserow.settings.yml, 900 by default).
 function baserow_wait() {
-  local attempt host ;
+  local limit="${plugin_baserow_wait:-900}" host retry ;
+  [[ "${limit}" =~ ^[1-9][0-9]*$ ]] || limit=900 ;
   host="$(baserow_base_url . | sed 's#^https://##')" ;
-  for attempt in $(seq 1 300) ; do
-    if ddev exec "curl -fsS -o /dev/null ${BASEROW_SERVICE}/api/_health/" < /dev/null > /dev/null 2>&1 \
-      && ddev exec "curl -fsS -o /dev/null -H 'Host: ${host}' ${BASEROW_SERVICE}/login" < /dev/null > /dev/null 2>&1 ; then
-      return 0 ;
-    fi
-    sleep 3 ;
-  done
-  echo "The site did not come up; the end of its log:" ;
+  retry="--retry ${limit} --retry-delay 3 --retry-all-errors --retry-max-time ${limit} --max-time 20" ;
+  if ddev exec "curl -fsS -o /dev/null ${retry} -H 'Host: ${host}' ${BASEROW_SERVICE}/api/_health/ && curl -fsS -o /dev/null ${retry} -H 'Host: ${host}' ${BASEROW_SERVICE}/login" < /dev/null > /dev/null 2>&1 ; then
+    return 0 ;
+  fi
+  echo "The site did not come up within ${limit} s; the end of its log:" ;
   ddev logs -s baserow --tail 60 < /dev/null 2>/dev/null ;
   return 1 ;
 }
@@ -235,7 +242,7 @@ function baserow_build() {
   cd ${WORKSPACE_ROOT}/${doc_name} || exit 1 ;
 
   # A project of the same name goes first, with its containers and volumes.
-  drop_database ;
+  baserow_ddev_locked drop_database ;
   rm -rf "${PROJECT_NAME}" ;
   mkdir -p "${PROJECT_NAME}/public" ;
   cd "${project_path}" || exit 1 ;
@@ -243,12 +250,12 @@ function baserow_build() {
   # A generic project whose web server passes every request on to the site's service: no database container of the
   # container tool's own (the site's database is a service of the project), the Node.js of the workspace rule for a
   # test suite run in the web container.
-  ddev config --project-type=generic --webserver-type=nginx-fpm --docroot=public --project-name=${PROJECT_NAME} \
+  baserow_ddev_locked ddev config --project-type=generic --webserver-type=nginx-fpm --docroot=public --project-name=${PROJECT_NAME} \
     --omit-containers=db --nodejs-version=$(ddev_nodejs_version) < /dev/null || exit 1 ;
   baserow_write_ddev_config "${project_path}" "${version}" "${base_url}" "${install}" || exit 1 ;
 
   echo "Starting the project: the official image (baserow/baserow:${version}, about 2 GB on disk) is pulled the first time." ;
-  ddev_up start -y < /dev/null || exit 1 ;
+  baserow_ddev_locked ddev_up start -y < /dev/null || exit 1 ;
   echo "Waiting for the site: it sets up its database on the first start (a few minutes)." ;
   baserow_wait || exit 1 ;
 
@@ -292,13 +299,13 @@ function add_baserow_users() {
     echo " ---------------------------------------------------------------- ";
     echo "      User name: ${!user_name}";
     echo "      User mail: ${!user_mail}";
-    echo "  User password: ${!user_password}";
+    echo "  User password: the workspace's shared one (set_baserow_users in scripts/functions/fun-baserow.sh)";
     echo "      User role: ${!user_role}";
     echo " ================================================================= ";
   done
   local status=0 ;
   if ! ddev describe -j 2>/dev/null | grep -q '"status":"running"' ; then
-    ddev start -y < /dev/null || status=1 ;
+    baserow_ddev_locked ddev start -y < /dev/null || status=1 ;
   fi
   { baserow_wait > /dev/null && baserow_site_api accounts ; } || status=1 ;
   cd ${WORKSPACE_ROOT}/${doc_name};
@@ -333,7 +340,7 @@ function baserow_cli_tool() {
   baserow_enter_project || exit 1 ;
 
   if ! ddev describe -j 2>/dev/null | grep -q '"status":"running"' ; then
-    ddev start -y < /dev/null || exit 1 ;
+    baserow_ddev_locked ddev start -y < /dev/null || exit 1 ;
   fi
 
   if [ ! "${BASEROW_CLI}" == '_none_' ] ; then
@@ -342,7 +349,7 @@ function baserow_cli_tool() {
   fi
 
   if [ "${RESTART}" == 'yes' ] ; then
-    ddev restart < /dev/null > /dev/null && baserow_wait || exit 1 ;
+    baserow_ddev_locked ddev restart < /dev/null > /dev/null && baserow_wait || exit 1 ;
     echo "${PROJECT_NAME} is running again: $(baserow_versions)." ;
   elif [ "${LOGS}" == 'yes' ] ; then
     ddev logs -s baserow --tail 200 < /dev/null ;
@@ -497,4 +504,30 @@ PYEOF
   else
     echo "  ${PROJECT_NAME:-the site} has no first account (built without --install): the scenarios of tests/features/site.feature do not apply." ;
   fi
+}
+
+# One ddev config, start, restart or delete at a time on this machine: each one can recreate DDEV's shared router,
+# and two at once can leave it removed, taking every *.ddev.site address down. The lock is the one the dashboard and
+# the core's ddev wrapper hold (WORKSPACE_DDEV_LOCK names another file); a caller that holds it already says so with
+# DDEV_ROUTER_LOCK_HELD, and then it is not taken again. The wait for it is plugin_baserow_lock_wait seconds
+# (core/config/plugin.baserow.settings.yml, 1800 by default). With no flock on the machine the command runs as before.
+function baserow_ddev_locked() {
+  local lock="${WORKSPACE_DDEV_LOCK:-${WORKSPACE_ROOT}/.ddev-router.lock}" wait="${plugin_baserow_lock_wait:-1800}" fd rc ;
+  [[ "${wait}" =~ ^[0-9]+$ ]] || wait=1800 ;
+  if [ -n "${DDEV_ROUTER_LOCK_HELD:-}" ] || ! command -v flock > /dev/null 2>&1 || ! { exec {fd}>> "${lock}" ; } 2> /dev/null ; then
+    "$@" ;
+    return $? ;
+  fi
+  if ! flock -x -n "${fd}" ; then
+    echo "Waiting for another ddev config or start on this machine to finish (${lock})." ;
+    if ! flock -x -w "${wait}" "${fd}" ; then
+      exec {fd}>&- ;
+      echo "The ddev lock ${lock} was not free after ${wait} s." ;
+      return 1 ;
+    fi
+  fi
+  ( exec {fd}>&- ; export DDEV_ROUTER_LOCK_HELD=1 ; "$@" ) ;
+  rc=$? ;
+  exec {fd}>&- ;
+  return ${rc} ;
 }
