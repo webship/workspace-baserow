@@ -69,7 +69,8 @@ its own on the machine. Its sites run on DDEV, the workspace's default runtime; 
 runtimes of the workspace yet.
 
 The machine needs room: the official all-in-one image is about 2 GB on disk, and a site uses about 1.5 GB of memory
-(its container is capped at 2 GB). Start a site only with at least its peak plus 2 GB of memory free.
+(its container is capped at 2 GB; `memory` in `core/config/plugin.baserow.settings.yml`, such as `1g`, sets another cap).
+Start a site only with at least its peak plus 2 GB of memory free.
 
 ## What the package holds
 
@@ -149,6 +150,12 @@ bash cmd-baserow-project.sh baserowbare                                         
 | `--launch` | Open the site when it is ready |
 
 The site answers at `https://baserowsite.ddev.site`. A project of the same name is deleted first, with its volumes.
+
+`ddev config`, `ddev start` and `ddev restart` run one at a time on the machine: the builder and its tool hold the
+lock the dashboard and the core's ddev wrapper hold (`.ddev-router.lock` in the workspace folder; `WORKSPACE_DDEV_LOCK`
+names another file), so two builds never recreate DDEV's router at once. The builder waits for the site by asking it
+again, not by sleeping. Two optional keys in `core/config/plugin.baserow.settings.yml` set how long: `wait` (the
+seconds it waits for the site to answer, 900 by default) and `lock_wait` (the seconds it waits for the lock, 1800).
 
 A build takes about five minutes once the image is on the machine (the first start sets up the database; pulling the
 image the first time takes longer); the site then uses about 1.5 GB of memory. Check the free memory and disk first (`free -g`, `df -h /`), and build one site

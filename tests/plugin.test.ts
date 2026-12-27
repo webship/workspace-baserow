@@ -58,13 +58,13 @@ test('the claim file is the plugin\'s own name, and is a real overlay of the con
   assert.match(yaml, /^web_environment:\n  - BASEROW_SERVICE=\$\{BASEROW_SERVICE\}\n  - BASEROW_VERSION=\$\{version\}\n  - BASEROW_URL=\$\{base_url\}\n  - BASEROW_INSTALLED=\$\{install\}$/m, 'the web container is told where the site answers');
   const compose = (src.match(/docker-compose\.baserow\.yaml" <<YAMLEOF\n([\s\S]*?)\nYAMLEOF/) || [])[1] || '';
   assert.match(compose, /image: baserow\/baserow:\$\{version\}/, 'the open-source edition from its official all-in-one image');
-  assert.match(compose, /mem_limit: \$\{BASEROW_MEMORY\}/, 'the site\'s container has a memory cap');
+  assert.match(compose, /mem_limit: \$\(baserow_memory\)/, 'the site\'s container has a memory cap');
   assert.match(compose, /SECRET_KEY=\$\{secret_key\}/, 'a key of the site\'s own, new for each build');
   assert.match(compose, /BASEROW_PUBLIC_URL=\$\{base_url\}/, 'the site knows its own address');
   assert.match(compose, /healthcheck:\n\s+disable: true/, 'the image\'s health check does not hold up the start');
   assert.match(compose, /BASEROW_EXTRA_ALLOWED_HOSTS=baserow/, 'the web container may ask the site by its service name');
   assert.doesNotMatch(compose, /LICENSE|licen[cs]e_key|PREMIUM|ENTERPRISE/i, 'no licence key, no paid edition');
-  assert.match(src, /readonly BASEROW_MEMORY='2g';/);
+  assert.match(src, /readonly BASEROW_DEFAULT_MEMORY='2g';/);
   assert.match(src, /location ~ \^\/\(phpstatus\|ping\)\$/, 'the web container answers its own health check');
   assert.match(src, /proxy_pass http:\/\/baserow:80;/, 'the web server passes every request on to the site');
   assert.match(src, /proxy_set_header Upgrade \$http_upgrade;/, 'with the upgrade of its live connections');
