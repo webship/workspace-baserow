@@ -63,6 +63,7 @@ test('the claim file is the plugin\'s own name, and is a real overlay of the con
   assert.match(compose, /BASEROW_PUBLIC_URL=\$\{base_url\}/, 'the site knows its own address');
   assert.match(compose, /healthcheck:\n\s+disable: true/, 'the image\'s health check does not hold up the start');
   assert.match(compose, /BASEROW_EXTRA_ALLOWED_HOSTS=baserow/, 'the web container may ask the site by its service name');
+  assert.match(compose, /BASEROW_TRIGGER_SYNC_TEMPLATES_AFTER_MIGRATION=false/, 'no template import on the first start: it races the set-up of the database');
   assert.doesNotMatch(compose, /LICENSE|licen[cs]e_key|PREMIUM|ENTERPRISE/i, 'no licence key, no paid edition');
   assert.match(src, /readonly BASEROW_DEFAULT_MEMORY='2g';/);
   assert.match(src, /location ~ \^\/\(phpstatus\|ping\)\$/, 'the web container answers its own health check');

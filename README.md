@@ -161,6 +161,8 @@ A build takes about five minutes once the image is on the machine (the first sta
 image the first time takes longer); the site then uses about 1.5 GB of memory. Check the free memory and disk first (`free -g`, `df -h /`), and build one site
 at a time on a machine others use.
 
+The first start leaves out the import of Baserow's templates, which races the set-up of the database; load them later with `bash cmd-tools-baserow-cli.sh baserowsite --baserow-cli sync_templates`.
+
 ### Work on a site
 
 ```bash
