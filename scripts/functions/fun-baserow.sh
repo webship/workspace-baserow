@@ -20,7 +20,7 @@
 
 # The step pack a Baserow site is tested with, and the release line it is required at.
 readonly BASEROW_STEPS_PACKAGE='@webship-js/baserow-steps';
-readonly BASEROW_STEPS_VERSION='^2.0.0';
+readonly BASEROW_STEPS_VERSION='^2.0.1';
 
 # The release of the official image the builder makes a site at when none is asked for (the current one), where the
 # project lives in the web container, the address of the site's service for the web container, and the memory caps.
