@@ -113,6 +113,8 @@ services:
       - BASEROW_AMOUNT_OF_WORKERS=1
       - BASEROW_AMOUNT_OF_GUNICORN_WORKERS=1
       - BASEROW_RUN_MINIMAL=yes
+      # No template import on the first start: it races the set-up of the database and can stop the container.
+      - BASEROW_TRIGGER_SYNC_TEMPLATES_AFTER_MIGRATION=false
       - BASEROW_ENABLE_OTEL=false
       - BASEROW_DISABLE_PUBLIC_URL_CHECK=yes
       - BASEROW_EXTRA_ALLOWED_HOSTS=baserow
