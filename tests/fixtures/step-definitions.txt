@@ -1,4 +1,4 @@
-# @webship-js/baserow-steps 2.0.0 and webship-js 2.0.21 (the pack's step files and webship-js's, as a project installs them)
+# @webship-js/baserow-steps 2.0.1 and webship-js 2.0.25 (the pack's step files and webship-js's, as a project installs them)
 ^"([^"]*)" should be (visible|hidden|attached|focused|enabled|disabled|editable)(?: within (\d+) seconds?)?$
 ^"([^"]*)" should be in the viewport(?: within (\d+) seconds?)?$
 ^"([^"]*)" should contain text "([^"]*)"(?: within (\d+) seconds?)?$
@@ -75,6 +75,7 @@
 ^(I |we )*choose "([^"]*)" in the field "([^"]*)" of the expanded row$
 ^(I |we )*choose the radio button "([^"]*)"$
 ^(I |we )*clear the auth state$
+^(I |we )*clear the recorded JavaScript errors$
 ^(I |we )*clear the select "([^"]*)"$
 ^(I |we )*click "([^"]*)" by attr inside the iframe$
 ^(I |we )*click "([^"]*)" inside the iframe$
@@ -100,6 +101,7 @@
 ^(I |we )*download the file from the URL "([^"]*)"$
 ^(I |we )*download the file from the link "([^"]*)"$
 ^(I |we )*drag "([^"]*)" to "([^"]*)"$
+^(I |we )*emulate "([^"]*)"$
 ^(I |we )*expand the row with "([^"]*)"$
 ^(I |we )*fill in "([^"]*)" with "([^"]*)" inside the iframe$
 ^(I |we )*fill in "([^"]*)?" for "([^"]*)?" by( its)*(?: "([^"]*)?")* (attribute|attr)$
@@ -141,6 +143,8 @@
 ^(I |we )*open the table "([^"]*)" of the database "([^"]*)"$
 ^(I |we )*pause the clock$
 ^(I |we )*press "([^"]*)?" by( its)*(?: "([^"]*)?")* (attribute|attr)$
+^(I |we )*press the (key|keys) "([^"]*)" (\d+) times? on the element "([^"]*)"$
+^(I |we )*press the (key|keys) "([^"]*)" (\d+) times?$
 ^(I |we )*press the key "([^"]*)" on the element "([^"]*)"$
 ^(I |we )*press the key "([^"]*)"$
 ^(I |we )*press the keys "([^"]*)" on the element "([^"]*)"$
@@ -218,6 +222,7 @@
 ^(I |we )*sort the grid by "([^"]*)" (ascending|descending)$
 ^(I |we )*start recording network requests$
 ^(I |we )*start video recording$
+^(I |we )*stop emulating media$
 ^(I |we )*stop video recording$
 ^(I |we )*switch to (the )?iframe "([^"]*)"$
 ^(I |we )*switch to iframe with locator "([^"]*)"$
@@ -300,6 +305,7 @@
 ^every image should have an alt attribute$
 ^every item in (?:"[^"]*"|'[^']*') should have key (?:"[^"]*"|'[^']*')$
 ^every link should have an accessible name$
+^exactly (\d+) (?:(GET|POST|PUT|PATCH|DELETE|HEAD|OPTIONS) )?requests? to "([^"]*)" should have been made$
 ^local storage is cleared$
 ^no element should have a positive tabindex$
 ^no request to "([^"]*)" should have been made$
@@ -310,10 +316,11 @@
 ^print video path$
 ^required fields should be consistently marked$
 ^session storage is cleared$
-^the "([^"]*)" (button|link|tab|menuitem|checkbox|radio|option) should be visible(?: within (\d+) seconds?)?$
+^the "([^"]*)" (button|link|tab|menuitem|checkbox|radio|option) should (not )?be visible(?: within (\d+) seconds?)?$
 ^the (?:"[^"]*"|'[^']*') meta tag should not contain any HTML tags$
 ^the (?:"[^"]*"|'[^']*') row should contain the following:$
 ^the (login|sign-up) should be refused with "([^"]*)"$
+^the JSON property "([^"]*)" should (not )?have a value$
 ^the REST response should contain (?:"[^"]*"|'[^']*')$
 ^the REST response status code should be -?\d+$
 ^the URL "([^"]*)" is blocked$
@@ -395,11 +402,13 @@
 ^the element (?:"[^"]*"|'[^']*') with the attribute (?:"[^"]*"|'[^']*') and the value containing (?:"[^"]*"|'[^']*') should exist$
 ^the element (?:"[^"]*"|'[^']*') with the attribute (?:"[^"]*"|'[^']*') and the value containing (?:"[^"]*"|'[^']*') should not exist$
 ^the expanded row should show "([^"]*)" in the field "([^"]*)"$
+^the field "([^"]*)" should be (valid|invalid)$
 ^the field "([^"]*)" should read "([^"]*)"$
 ^the field (?:"[^"]*"|'[^']*') should be empty$
 ^the field (?:"[^"]*"|'[^']*') should be required$
 ^the field (?:"[^"]*"|'[^']*') should exist$
 ^the field (?:"[^"]*"|'[^']*') should have (?:"[^"]*"|'[^']*') state$
+^the field (?:"[^"]*"|'[^']*') should have the validation message containing (?:"[^"]*"|'[^']*')$
 ^the field (?:"[^"]*"|'[^']*') should not be empty$
 ^the field (?:"[^"]*"|'[^']*') should not be required$
 ^the field (?:"[^"]*"|'[^']*') should not exist$
@@ -475,4 +484,6 @@
 ^the workspaces should( not)* include "([^"]*)"$
 ^there should be no JavaScript errors$
 ^there should be no JavaScript warnings$
+^there should be no broken images in "([^"]*)"$
+^there should be no broken images$
 ^user zoom should be allowed$
